@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#090d16" id="theme-color-meta">
+  <meta name="description" content="Explore all GitHub repositories with 1,000+ stars in a fast, color-coded interactive tree explorer.">
+  <title>1k Star Repos — Interactive GitHub Repository Tree Explorer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101827'/%3E%3Cpath d='M32 10l6.4 13 14.3 2.1-10.3 10 2.4 14.2L32 42.6 19.2 49.3l2.4-14.2-10.3-10 14.3-2.1z' fill='%23fbbf24'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="1k Star Repos home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l2.6 5.3 5.9.9-4.3 4.2 1 5.9L12 16.5 6.8 19.3l1-5.9-4.3-4.2 5.9-.9z" fill="currentColor" stroke="none"></path>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">1k Star Repos <span class="brand-pill">TREE</span></span>
+          <span class="brand-tagline">Color-coded explorer for every GitHub repo with 1,000+ stars</span>
+        </span>
+      </a>
+
+      <dl class="topbar-stats" aria-label="Index statistics">
+        <div class="stat">
+          <dt class="stat-label">Repositories</dt>
+          <dd class="stat-value" id="stat-total">—</dd>
+        </div>
+        <div class="stat stat-hide-sm">
+          <dt class="stat-label">Total Stars</dt>
+          <dd class="stat-value stat-gold" id="stat-stars">—</dd>
+        </div>
+        <div class="stat stat-hide-md">
+          <dt class="stat-label">Languages</dt>
+          <dd class="stat-value" id="stat-langs">—</dd>
+        </div>
+        <div class="stat stat-hide-md">
+          <dt class="stat-label">Updated</dt>
+          <dd class="stat-value"><time id="stat-updated">—</time></dd>
+        </div>
+      </dl>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btn-saved-toggle" title="Show saved repositories" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Saved</span>
+          <span class="badge-count" id="saved-count">0</span>
+        </button>
+
+        <div class="export-menu-wrap">
+          <button type="button" class="icon-btn" id="btn-export-menu" aria-haspopup="menu" aria-expanded="false" title="Export filtered results">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span class="btn-label-sm">Export</span>
+          </button>
+          <div class="dropdown-menu" id="export-menu" role="menu" hidden>
+            <button type="button" class="dropdown-item" role="menuitem" data-export="json">Export filtered as JSON</button>
+            <button type="button" class="dropdown-item" role="menuitem" data-export="csv">Export filtered as CSV</button>
+            <button type="button" class="dropdown-item" role="menuitem" data-export="md">Export filtered as Markdown</button>
+            <div class="dropdown-sep"></div>
+            <a class="dropdown-item" role="menuitem" id="download-top" href="./data/repos-top.json" download>Download top 5,000 (.json)</a>
+            <a class="dropdown-item" role="menuitem" id="download-all" href="./data/repos.ndjson.gz" download>Download all repos (.ndjson.gz)</a>
+          </div>
+        </div>
+
+        <button type="button" class="icon-btn icon-only" id="btn-theme" title="Toggle dark/light theme" aria-label="Toggle dark/light theme">
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page">
+    <section id="loading-panel" class="panel loading-panel" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <div>
+        <h1 class="panel-title">Building your 1k+ star repository tree</h1>
+        <p class="panel-text">Loading index metadata and top repositories…</p>
+      </div>
+    </section>
+
+    <section id="error-panel" class="panel error-panel" role="alert" hidden>
+      <div class="error-mark" aria-hidden="true">!</div>
+      <div class="error-copy">
+        <h1 class="panel-title" id="error-title">Could not load the repository index</h1>
+        <p class="panel-text" id="error-message"></p>
+        <p class="panel-text error-details" id="error-details" hidden></p>
+        <div class="error-help" id="error-help" hidden>
+          <p>Run a local static server from the repository root:</p>
+          <pre><code>python3 -m http.server 8000</code></pre>
+          <p>Then open <code>http://localhost:8000/docs/</code>. On GitHub Pages, publish branch <code>main</code> folder <code>/docs</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="workspace" hidden>
+      <!-- Dataset Status & Background Full-Load Banner -->
+      <div id="dataset-bar" class="dataset-bar" aria-live="polite">
+        <div class="dataset-bar-left">
+          <span class="status-dot is-loading" id="dataset-dot" aria-hidden="true"></span>
+          <span id="dataset-status">Loaded top 5,000 repositories. Downloading complete index…</span>
+        </div>
+        <div class="dataset-progress-wrap" id="dataset-progress-wrap">
+          <div class="dataset-progress-track">
+            <div class="dataset-progress-fill" id="dataset-progress-fill"></div>
+          </div>
+          <span class="dataset-progress-pct" id="dataset-progress-pct">0%</span>
+        </div>
+        <button type="button" class="mini-btn" id="btn-load-full" hidden>Load all repos</button>
+      </div>
+
+      <!-- Color-coded Language Distribution & Star Tier Quick Strip -->
+      <section class="overview-panel" aria-label="Language and star tier distribution">
+        <div class="lang-bar-header">
+          <span class="section-eyebrow">Language Distribution</span>
+          <span class="lang-bar-hint">Click any color segment or tier pill to filter the tree</span>
+        </div>
+        <div class="lang-bar" id="lang-bar" role="group" aria-label="Top programming languages"></div>
+        <div class="lang-legend" id="lang-legend"></div>
+        <div class="tier-pills" id="tier-pills" role="group" aria-label="Filter by star tier"></div>
+      </section>
+
+      <!-- Controls Panel -->
+      <section class="controls-panel" aria-label="Search, view, and filters">
+        <div class="controls-top">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search repos, owners, descriptions, topics, or languages…"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button type="button" class="search-clear" id="search-clear" aria-label="Clear search" hidden>×</button>
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          </div>
+
+          <div class="view-switcher" role="tablist" aria-label="Display mode">
+            <button type="button" role="tab" class="view-tab is-active" data-view="tree" aria-selected="true">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 4v16"></path>
+                <path d="M5 8h6"></path>
+                <path d="M5 16h6"></path>
+                <rect x="11" y="5" width="8" height="6" rx="1"></rect>
+                <rect x="11" y="13" width="8" height="6" rx="1"></rect>
+              </svg>
+              <span>Tree</span>
+            </button>
+            <button type="button" role="tab" class="view-tab" data-view="cards" aria-selected="false">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+              <span>Cards</span>
+            </button>
+            <button type="button" role="tab" class="view-tab" data-view="table" aria-selected="false">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+              <span>Table</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control" id="group-control">
+            <label for="group-select">Tree Group By</label>
+            <select id="group-select">
+              <option value="lang-tier" selected>Language → Star Tier</option>
+              <option value="tier-lang">Star Tier → Language</option>
+              <option value="owner">Owner / Organization</option>
+              <option value="topic">Topic</option>
+            </select>
+          </div>
+
+          <div class="control">
+            <label for="language-select">Language</label>
+            <select id="language-select">
+              <option value="">All languages</option>
+            </select>
+          </div>
+
+          <div class="control">
+            <label for="min-stars-select">Stars</label>
+            <select id="min-stars-select">
+              <option value="1000" selected>1,000+</option>
+              <option value="2000">2,000+</option>
+              <option value="5000">5,000+</option>
+              <option value="10000">10,000+</option>
+              <option value="20000">20,000+</option>
+              <option value="50000">50,000+</option>
+              <option value="100000">100,000+</option>
+            </select>
+          </div>
+
+          <div class="control">
+            <label for="license-select">License</label>
+            <select id="license-select">
+              <option value="">Any license</option>
+            </select>
+          </div>
+
+          <div class="control">
+            <label for="activity-select">Activity</label>
+            <select id="activity-select">
+              <option value="">Any time</option>
+              <option value="30">Active (30d)</option>
+              <option value="180">Recent (6m)</option>
+              <option value="365">Last year</option>
+            </select>
+          </div>
+
+          <div class="control">
+            <label for="sort-select">Sort</label>
+            <select id="sort-select">
+              <option value="stars" selected>Most stars</option>
+              <option value="forks">Most forks</option>
+              <option value="pushed">Recently pushed</option>
+              <option value="name">Name (A–Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="controls-bottom">
+          <div class="toggle-group">
+            <label class="chip-toggle">
+              <input id="hide-archived" type="checkbox" checked>
+              <span>Hide archived</span>
+            </label>
+            <label class="chip-toggle">
+              <input id="hide-forks" type="checkbox">
+              <span>Hide forks</span>
+            </label>
+            <span class="active-filter-chips" id="active-chips"></span>
+          </div>
+
+          <div class="tree-actions">
+            <span class="tree-only-btns" id="tree-only-btns">
+              <button type="button" class="mini-btn" id="btn-expand-all" title="Expand top branches (E)">Expand</button>
+              <button type="button" class="mini-btn" id="btn-collapse-all" title="Collapse all branches (C)">Collapse</button>
+            </span>
+            <button type="button" class="mini-btn mini-btn-ghost" id="btn-reset-filters">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="notice" class="notice" role="alert" hidden></div>
+
+      <!-- Results Section -->
+      <section class="results-section" id="results-section" aria-live="polite">
+        <div class="results-header">
+          <p class="result-count" id="result-count"></p>
+          <p class="result-shortcuts">
+            Shortcuts: <kbd>/</kbd> search · <kbd>E</kbd> expand · <kbd>C</kbd> collapse · <kbd>Esc</kbd> close
+          </p>
+        </div>
+
+        <div id="results-container" aria-busy="false"></div>
+        <div id="pagination" class="pagination-wrap"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Repo Detail Inspector Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="drawer" id="repo-drawer" aria-label="Repository details" aria-hidden="true" hidden>
+    <div class="drawer-head">
+      <div class="drawer-accent-bar" id="drawer-accent-bar"></div>
+      <div class="drawer-title-wrap">
+        <p class="drawer-owner" id="drawer-owner"></p>
+        <h2 class="drawer-repo" id="drawer-repo"></h2>
+      </div>
+      <button type="button" class="drawer-close" id="drawer-close" aria-label="Close details">×</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="site-footer">
+    <p>
+      <strong>1k Star Repos</strong> · Zero-backend color-coded tree explorer for GitHub repositories with 1,000+ stars.
+      Data refreshes weekly via GitHub Actions and is stored as static JSON + gzipped NDJSON.
+      <a href="https://github.com/ashishsinghbora/1k_star_repos" target="_blank" rel="noopener noreferrer">View source on GitHub ↗</a>
+    </p>
+  </footer>
+
+  <noscript>
+    <div class="noscript">This interactive tree explorer requires JavaScript to load, decompress, and filter the repository index.</div>
+  </noscript>
+</body>
+</html>
